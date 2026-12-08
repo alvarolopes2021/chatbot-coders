@@ -1,0 +1,39 @@
+{
+  "name": "chatbot-coders",
+  "version": "1.0.0",
+  "description": "A chatbot coded following Coders University AI course. The project is an AI chatbot with data persistence and OpenAI for embeddings and fine tuning",
+  "keywords": [
+    "AI",
+    "TypeScript",
+    "Node",
+    "Chatbot",
+    "chat",
+    "OpenAI",
+    "Fine",
+    "Tunning",
+    "NPM"
+  ],
+  "homepage": "https://github.com/alvarolopes2021/chatbot-coders#readme",
+  "bugs": {
+    "url": "https://github.com/alvarolopes2021/chatbot-coders/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alvarolopes2021/chatbot-coders.git"
+  },
+  "license": "ISC",
+  "author": "alvaro lopes",
+  "type": "module",
+  "main": "index.ts",
+  "scripts": {
+    "env:setup": "cp .env.example .env.local",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "node --watch src/index.ts"
+  },
+  "dependencies": {
+    "openai": "^7.71.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11"
+  }
+}
