@@ -28,7 +28,8 @@
   "scripts": {
     "env:setup": "cp .env.example .env.local",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "node --env-file=.env.local --watch src/index.ts "
+    "dev": "node --env-file=.env.local --watch src/index.ts ",
+    "chatbot": "node --env-file=.env.local --watch src/chatbot.ts "
   },
   "dependencies": {
     "openai": "^7.71.0"
