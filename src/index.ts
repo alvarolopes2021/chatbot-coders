@@ -1,6 +1,9 @@
 import { openai } from "./clients/openai.ts"
-import { generateWithCritique } from "./utils/generateWithCritique.ts";
+import { Conversation } from "./conversation.ts";
+import { generateWithCritique, generateWithCritiqueConversation } from "./utils/generateWithCritique.ts";
 import { withRetry } from "./utils/withRetry.ts";
+
+const conversation = new Conversation();
 
 const PERSONAS = {
     juridico: "Você é um assistente especializado em direitos tributários brasileiro. Responda sempre em linguagem acessível para não advogados ou contadores. Nunca dê conselhos jurídicos ou fiscais - apenas explique conceitos e teorias",
@@ -45,7 +48,10 @@ function contractAnalysisPrompt(params: { contractText: string, clientType: "pf"
 
 async function chatWithPersona(persona: keyof typeof PERSONAS, question: string) {
     const systemPrompt = PERSONAS[persona];
-    const response = await generateWithCritique(systemPrompt, question);
+    conversation.addUserMessage(question);
+    //const response = await generateWithCritique(systemPrompt, question);
+    const response = await generateWithCritiqueConversation(systemPrompt, conversation);
+    conversation.addAssistantMessage(response);
     console.log(`\n\n[${persona.toUpperCase()}] reposta: \n`, response)
 }
 

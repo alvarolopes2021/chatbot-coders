@@ -1,7 +1,7 @@
 import { openai } from '../clients/openai.ts';
-import type { History } from '../types.ts';
+import type { Message } from '../types.ts';
 
-export async function streamResponse(history: History[]) {
+export async function streamResponse(history: Message[]) {
     let fullReposne = "";
 
     const stream = await openai.chat.completions.create({

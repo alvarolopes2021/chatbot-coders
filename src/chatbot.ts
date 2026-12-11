@@ -1,5 +1,5 @@
 import * as realine from 'node:readline/promises';
-import type { History } from './types.ts';
+import type { Message } from './types.ts';
 import { streamResponse } from './utils/streamReponse.ts';
 
 const rl = realine.createInterface({
@@ -7,7 +7,7 @@ const rl = realine.createInterface({
     output: process.stdout
 })
 
-const history: History[] = []
+const history: Message[] = []
 
 while (true) {
     const userPrompt = await rl.question('Você (digite sua pergunta ou "sair para encerrar": ');
