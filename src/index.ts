@@ -1,9 +1,24 @@
-import { openai } from "./clients/openai.ts"
 import { Conversation } from "./conversation.ts";
-import { generateWithCritique, generateWithCritiqueConversation } from "./utils/generateWithCritique.ts";
-import { withRetry } from "./utils/withRetry.ts";
+import { ContextWindow } from "./context-window.ts";
 
-const conversation = new Conversation();
+import { generateWithCritique, generateWithCritiqueConversation } from "./utils/generateWithCritique.ts";
+import { summarizeHisotry, summarizeHisotryMessages } from "./utils/summarizeHistory.ts";
+import MessageRepository from "./messageRepository.ts";
+
+const windowId = process.argv[2] || crypto.randomUUID();
+// const conversation = new Conversation();
+const contextWindow = new ContextWindow();
+const messageRepository = new MessageRepository();
+
+console.log(`\n\n--------------\nSessão iniciada com o idenficador: ${windowId}\n\n`);
+const initialMessages = messageRepository.load(windowId);
+if (initialMessages.length > 0) {
+    console.log(`\n\n--------------\nRestaurando histórico de mensagens da sessão ${windowId}\n-------------------`)
+    initialMessages.forEach(message => {
+        contextWindow.resotre(message.role, message.content);
+    });
+    console.log(`\n\n--------------\n${initialMessages.length} mensagens restauradas  \n-------------------`);
+}
 
 const PERSONAS = {
     juridico: "Você é um assistente especializado em direitos tributários brasileiro. Responda sempre em linguagem acessível para não advogados ou contadores. Nunca dê conselhos jurídicos ou fiscais - apenas explique conceitos e teorias",
@@ -48,10 +63,13 @@ function contractAnalysisPrompt(params: { contractText: string, clientType: "pf"
 
 async function chatWithPersona(persona: keyof typeof PERSONAS, question: string) {
     const systemPrompt = PERSONAS[persona];
-    conversation.addUserMessage(question);
+    const userMessage = contextWindow.addUserMessage(question);
+    messageRepository.save(windowId, { role: "user", content: question });
     //const response = await generateWithCritique(systemPrompt, question);
-    const response = await generateWithCritiqueConversation(systemPrompt, conversation);
-    conversation.addAssistantMessage(response);
+    const response = await generateWithCritiqueConversation(systemPrompt, contextWindow);
+    const asssitantMessage = contextWindow.addAssistantMessage(response);
+    messageRepository.save(windowId, asssitantMessage);
+    contextWindow.addAssistantMessage(response);
     console.log(`\n\n[${persona.toUpperCase()}] reposta: \n`, response)
 }
 
@@ -78,6 +96,16 @@ chatWithPersona("juridico", contractAnalysisPrompt({
     levelOfDetail: 'high'
 }))
 
+await chatWithPersona("juridico", "De forma bem resumida, quantas cláusulas meu contrato possuí?")
+await chatWithPersona("juridico", "De forma bem resumida, xiste alguma multa no meu contrato?")
+await chatWithPersona("juridico", "De forma bem resumida, o contrato pode ser encerrado à qualquer momento?")
+
+await chatWithPersona("juridico", "De forma resumida, qual foi minha primeira pergunta da janela de contexto?")
+
+console.log("------------------\nResumo do histórico de mensagen: \n -------------------------\n")
+console.log(await summarizeHisotryMessages(contextWindow.getMessages()));
+
+console.log(`------------------ Para resumir essa sessão utilize o segunite indentificador: ${windowId} -------------------------\n\n`)
 
 // chatWithPersona("juridico", contractAnalysisPrompt({
 //     contractText: contract,

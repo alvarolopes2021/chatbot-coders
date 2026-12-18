@@ -1,15 +1,16 @@
 import { openai } from "../clients/openai.ts"
 import { Conversation } from "../conversation.ts";
+import { ContextWindow } from "../context-window.ts";
 import { withRetry } from "./withRetry.ts";
 
-export async function generateWithCritique(system: string, prompt: string): Promise<string> {
+export async function generateWithCritiqueConversation(system: string, contextWindow: ContextWindow): Promise<string> {
     // step 1: generate initial response
     const draft = await withRetry(async () => {
         const response = await openai.chat.completions.create({
             model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
             messages: [
                 { role: "system", content: system },
-                { role: "user", content: prompt },
+                ...contextWindow.getMessages()
             ]
         })
         return response.choices[0].message.content ?? "";
@@ -40,14 +41,15 @@ export async function generateWithCritique(system: string, prompt: string): Prom
         return response.choices[0].message.content ?? "";
     }, 2, 1);
 }
-export async function generateWithCritiqueConversation(system: string, conv: Conversation): Promise<string> {
+
+export async function generateWithCritique(system: string, prompt: string): Promise<string> {
     // step 1: generate initial response
     const draft = await withRetry(async () => {
         const response = await openai.chat.completions.create({
             model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
             messages: [
                 { role: "system", content: system },
-                ...conv.getMessages()
+                { role: "user", content: prompt },
             ]
         })
         return response.choices[0].message.content ?? "";
