@@ -6,3 +6,8 @@ export interface IRepository<T> {
     save(session: string, data: T): void;
     load(sesion: string): T[];
 }
+
+export type ValidationResult = {
+    isValid: boolean;
+    errors: string[];
+}
