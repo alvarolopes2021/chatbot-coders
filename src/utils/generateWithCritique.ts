@@ -7,7 +7,7 @@ export async function generateWithCritiqueConversation(system: string, contextWi
     // step 1: generate initial response
     const draft = await withRetry(async () => {
         const response = await openai.chat.completions.create({
-            model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
+            model: 'nvidia/nemotron-3.5-super-vl:free',
             messages: [
                 { role: "system", content: system },
                 ...contextWindow.getMessages()
@@ -19,7 +19,7 @@ export async function generateWithCritiqueConversation(system: string, contextWi
     // step 2: geenrate critique
     const critique = await withRetry(async () => {
         const response = await openai.chat.completions.create({
-            model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
+            model: 'nvidia/nemotron-3.5-super-vl:free',
             messages: [
                 { role: "system", content: "Identifique em 1 frase pontos de melhoria na repsosta. Se estiver boa, diga 'approved', se não siga o que pode/deve ser melhorado" },
                 { role: "user", content: draft },
@@ -30,7 +30,7 @@ export async function generateWithCritiqueConversation(system: string, contextWi
 
     return await withRetry(async () => {
         const response = await openai.chat.completions.create({
-            model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
+            model: 'nvidia/nemotron-3.5-super-vl:free',
             messages: [
                 {
                     role: "system", content: "Reescreva a resposta anterior considerando as críticas e/ou melhorias recebidas"
@@ -46,7 +46,7 @@ export async function generateWithCritique(system: string, prompt: string): Prom
     // step 1: generate initial response
     const draft = await withRetry(async () => {
         const response = await openai.chat.completions.create({
-            model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
+            model: 'nvidia/nemotron-3.5-super-vl:free',
             messages: [
                 { role: "system", content: system },
                 { role: "user", content: prompt },
@@ -58,7 +58,7 @@ export async function generateWithCritique(system: string, prompt: string): Prom
     // step 2: geenrate critique
     const critique = await withRetry(async () => {
         const response = await openai.chat.completions.create({
-            model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
+            model: 'nvidia/nemotron-3.5-super-vl:free',
             messages: [
                 { role: "system", content: "Identifique em 1 frase pontos de melhoria na repsosta. Se estiver boa, diga 'approved', se não siga o que pode/deve ser melhorado" },
                 { role: "user", content: draft },
@@ -69,7 +69,7 @@ export async function generateWithCritique(system: string, prompt: string): Prom
 
     return await withRetry(async () => {
         const response = await openai.chat.completions.create({
-            model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
+            model: 'nvidia/nemotron-3.5-super-vl:free',
             messages: [
                 {
                     role: "system", content: "Reescreva a resposta anterior considerando as críticas e/ou melhorias recebidas"

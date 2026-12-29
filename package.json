@@ -29,7 +29,10 @@
     "env:setup": "cp .env.example .env.local",
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev:watch": "node --env-file=.env.local --watch src/index.ts",
-    "dev": "node --env-file=.env.local src/index.ts ",
+    "index": "node --env-file=.env.local src/index.ts",
+    "index_embeddings": "node --env-file=.env.local src/embedding_index.ts",
+    "ingest": "node --env-file=.env.local src/ingest.ts",
+    "rag": "node --env-file=.env.local src/rag.ts",
     "chatbot": "node --env-file=.env.local src/chatbot.ts"
   },
   "dependencies": {
